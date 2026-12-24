@@ -48,7 +48,7 @@ main,.box,.grid>*,.split>*,fieldset,label{min-width:0}.split{grid-template-colum
 <main><h1>Trading Journal</h1><nav id="nav"></nav><p class="mut" id="msg">Loading your journal…</p><div id="view"></div></main>
 <script>
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const TABS=['Home','Add trade','Trades','Calendar','Analysis','Trade plan','Mistakes','Tape reading','Settings'];
+const TABS=['Home','Add trade','Trades','Calendar','Analysis','Trade plan','Mistakes','Tape reading','Help','Settings'];
 let jr='',filt='All',month=new Date().toLocaleDateString('en-CA').slice(0,7),day='';
 const sum=a=>a.reduce((s,t)=>s+r(t),0),kept=t=>t.met&&lines().every(c=>t.met.includes(c)),name=t=>t.journal||'Main';
 const card=(l,v,c)=>`<div class="box"><span class="mut">${l}</span><div class="big ${c||''}">${v}</div></div>`;
@@ -265,7 +265,7 @@ else if(d.madd){mForm=true;mId=null}else if(d.mv){mView=d.mv;mForm=false;mId=nul
 else if(d.radd){rForm=true;rId=null}else if(d.rv){rView=d.rv;rForm=false;rId=null}else if(d.rc){rForm=false;rId=rView=null}else return;draw()});
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.classList.contains('shot')){const p=document.createElement('p');p.className='mut';p.textContent='This chart image could not load here. Open its link, or upload the screenshot again.';i.replaceWith(p)}},true);
 function draw(){if(!ready)return;
-$('#nav').innerHTML='<button data-col="1" title="Collapse menu"><span>☰</span><em>Menu</em></button>'+TABS.map((t,i)=>`<button data-tab="${t}" title="${t}" class="${t===tab?'on':''}"><span>${['🏠','➕','📋','📅','📊','📘','⚠️','👁️','⚙️'][i]}</span><em>${t}</em></button>`).join('')+(uid?'<button data-lo="1" title="Logout"><span>⏻</span><em>Logout</em></button>':'');
+$('#nav').innerHTML='<button data-col="1" title="Collapse menu"><span>☰</span><em>Menu</em></button>'+TABS.map((t,i)=>`<button data-tab="${t}" title="${t}" class="${t===tab?'on':''}"><span>${['🏠','➕','📋','📅','📊','📘','⚠️','👁️','❓','⚙️'][i]}</span><em>${t}</em></button>`).join('')+(uid?'<button data-lo="1" title="Logout"><span>⏻</span><em>Logout</em></button>':'');
 let a=all('trade'),h='';
 if(tab==='Home')h=home(a);
 if(tab==='Calendar')h=calendar(a);
@@ -278,6 +278,7 @@ if(tab==='Trades'){a=a.filter(t=>({All:1,Win:r(t)>0,Loss:r(t)<0,Buy:/buy/i.test(
 if(tab==='Trade plan')h=planView();
 if(tab==='Mistakes'){const m=a.filter(t=>t.mistake);h=group(m,'What each mistake costs',t=>t.mistake)+m.reverse().map(t=>`<div class="box"><b>${esc(t.mistake)}</b> <span class="mut">${esc(t.date)} ${esc(t.pair)}, ${r(t)}R</span><p class="pre">${esc(t.notes)}</p><button data-open="${t.id}">Open trade</button></div>`).join('')}
 if(tab==='Trade plan')h=plansView();
+if(tab==='Help')h='<h2>How to use your journal</h2>'+[['1. Set up once','Add your name, journals and dropdown options.','Settings'],['2. Write your plan','Create a trade plan with your entry criteria and risk rules.','Trade plan'],['3. Record a trade','Fill in the trade, paste one chart link per line, and save. R is your result: 2 for a 2R win, -1 for a full loss, 0 for breakeven.','Add trade'],['4. Review trades','Tap View to see all details and charts, or Edit to change them.','Trades'],['5. Learn from mistakes','Record what happened and how you will prevent it.','Mistakes'],['6. Study the market','Create a session, then add observations inside it.','Tape reading'],['7. Check results','See daily results in Calendar and performance in Analysis.','Analysis'],['8. Back up every week','Settings, then Export, then JSON. Keep the file in Google Drive.','Settings']].map(([t,d,g])=>`<div class="box line"><div class="clip"><b>${t}</b><br><span class="mut">${d}</span></div>${btn('tab',g,'Open')}</div>`).join('');
 if(tab==='Mistakes')h=mistakesView(a);
 if(tab==='Tape reading')h=tapeView();
 const js=tab==='Settings'?[]:journals();
